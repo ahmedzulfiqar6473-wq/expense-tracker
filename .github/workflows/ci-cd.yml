@@ -1,0 +1,87 @@
+name: Pocket CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pocket-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
+  test:
+    name: Test
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --verbose
+
+  build:
+    name: Build
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.config.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      # Pocket's build script uses only built-in Node.js modules.
+      - run: npm run build
+      - name: Check packaged server and dashboard
+        run: |
+          node --check dist/server.js
+          node --check dist/public/app.js
+          test -s dist/public/index.html
+          test -s dist/public/style.css
+          test -s dist/public/expenses.js
+      - name: Check Render configuration
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        id: config
+        env:
+          HAS_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL != '' }}
+        run: |
+          echo "ready=$HAS_HOOK" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_HOOK" != "true" ]; then
+            echo "::notice::Deploy skipped. Add RENDER_DEPLOY_HOOK_URL and rerun on main."
+          fi
+
+  deploy:
+    name: Deploy
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.build.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request Render deployment of the tested commit
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          curl --fail --silent --show-error --max-time 60 --output /dev/null \
+            --request POST "${HOOK}&ref=${GITHUB_SHA}"
+          echo "Render accepted the deploy request. Check Render Events for live status."
