@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pocket | Expense Tracker</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/expenses.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <aside>
+      <div class="brand"><i data-icon="wallet"></i>Pocket</div>
+      <nav>
+        <small>WORKSPACE</small
+        ><button id="home" class="active">
+          <i data-icon="grid"></i>Overview</button
+        ><button id="transactions"><i data-icon="list"></i>Expenses</button
+        ><button id="analytics"><i data-icon="chart"></i>Insights</button>
+      </nav>
+      <div class="bottom">
+        <button id="theme">
+          <i data-icon="moon"></i><span>Dark mode</span>
+        </button>
+        <div class="profile">
+          <i data-icon="user"></i>
+          <div>Personal<small>PKR account</small></div>
+        </div>
+      </div>
+    </aside>
+    <main>
+      <section class="heading">
+        <div>
+          <h1 id="page">Overview</h1>
+          <span id="today"></span>
+        </div>
+        <button id="add"><i data-icon="plus"></i>Add expense</button>
+      </section>
+      <article class="hero">
+        <svg
+          viewBox="0 0 1000 200"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="sky" x1="0" x2="1" y1=".35" y2=".65">
+              <stop stop-color="#073c39" />
+              <stop offset=".49" stop-color="#11766c" />
+              <stop offset="1" stop-color="#77d7ac" />
+            </linearGradient>
+            <linearGradient id="fade">
+          <stop offset=".36" stop-color="#083d39" />
+              <stop stop-color="#083d39" />
+              <stop offset=".68" stop-color="#083d39" stop-opacity="0" />
+            </linearGradient>
+            <radialGradient id="glow">
+              <stop stop-color="#f6fb96" stop-opacity=".8" />
+              <stop offset="1" stop-color="#f6fb96" stop-opacity="0" />
+            </radialGradient>
+            <path
+              id="tree"
+              d="M0 0l-6 15 3-1-7 12 6-2-9 15 11-3v9h4v-9l11 3-9-15 6 2-7-12 3 1Z"
+            />
+          </defs>
+          <path fill="url(#sky)" d="M0 0H1000V200H0Z" />
+          <circle cx="793" cy="85" r="158" fill="url(#glow)" />
+          <circle cx="793" cy="85" r="50" fill="#f5ffac" />
+          <path
+            fill="#77cea2"
+            d="M400 150L545 65 602 98 664 63 684 68 714 53 794 105 895 50 920 70 1000 25V200H400Z"
+          />
+          <path
+            fill="#42b795"
+            d="M342 130L509 58 548 74 579 67 693 119 732 102 750 106 839 69 866 71 990 24 1000 26V200H342Z"
+          />
+          <path
+            fill="#238f7c"
+            d="M290 101Q435 37 564 98T796 118L894 74 928 77 1000 51V200H290Z"
+          />
+          <path
+            fill="#0e7166"
+            d="M227 88Q385 59 543 126T826 132Q931 92 1000 86V200H227Z"
+          />
+          <path
+            fill="#8bdbad"
+            d="M720 135H860Q720 148 676 200H460Q528 175 720 135"
+          />
+          <path
+            fill="#0a514b"
+            d="M300 66Q462 83 546 131T735 151Q576 170 544 200H300ZM650 200Q753 159 827 140T1000 80V200Z"
+          />
+          <g id="trees" fill="#063e3c"></g>
+          <path
+            fill="#063e3c"
+            d="M350 98Q480 171 636 200H350ZM720 200Q931 165 1000 108V200Z"
+          />
+          <path
+            stroke="#064e49"
+            stroke-width="2"
+            fill="none"
+            stroke-linecap="round"
+            d="M621 38q8 0 12 6 2-8 13-10m20-10q5 0 8 4 3-6 9-6m-10 24q6-1 10 4 2-6 9-7"
+          />
+          <path fill="url(#fade)" d="M0 0H1000V200H0Z" />
+        </svg>
+        <div class="balance">
+          <span
+            >Total spent
+            <button id="privacy" title="Hide amounts" aria-label="Hide amounts">
+              <i data-icon="eye"></i></button
+          ></span>
+          <h2 id="total">Rs 0.00</h2>
+          <div class="meta">
+            <span id="count"></span><span id="average"></span>
+          </div>
+        </div>
+        <button id="demo">Load sample data <i data-icon="arrow"></i></button>
+      </article>
+      <section class="cards">
+        <article class="trend">
+          <div class="heading">
+            <h3>Spending trend</h3>
+            <select id="period" aria-label="Trend range">
+              <option value="7">7 days</option>
+              <option value="14">14 days</option>
+              <option value="6">6 months</option>
+            </select>
+          </div>
+          <div id="bars"></div>
+        </article>
+        <article class="chart">
+          <h3>By category</h3>
+          <div class="split">
+            <div id="ring">
+              <div><b id="number"></b>Categories</div>
+            </div>
+            <div id="legend"></div>
+          </div>
+        </article>
+      </section>
+      <article class="history">
+        <section class="heading">
+          <h3>Expenses</h3>
+          <div class="tools">
+            <input
+              id="search"
+              type="search"
+              placeholder="Search expenses"
+              aria-label="Search expenses"
+            /><select id="filter" aria-label="Filter by category">
+              <option value="All">All categories</option></select
+            ><input
+              type="month"
+              id="month"
+              aria-label="Filter by month"
+            /><button class="light" id="reset">Reset</button>
+          </div>
+        </section>
+        <div class="row labels">
+          <span>Description</span><span>Category</span><span>Date</span
+          ><span>Amount</span><span>Actions</span>
+        </div>
+        <div id="list"></div>
+        <div id="empty" hidden>
+          <h3 id="message"></h3>
+          <p id="hint"></p>
+        </div>
+      </article>
+      <p id="status" role="status"></p>
+    </main>
+    <dialog id="editor">
+      <form id="entry">
+        <h3 id="title"></h3>
+        <label
+          >Description<input
+            name="title"
+            placeholder="e.g. Lunch at campus"
+            required
+            maxlength="60"
+            pattern=".*\S.*" /></label
+        ><label
+          >Amount (PKR)<input
+            name="amount"
+            type="number"
+            placeholder="0.00"
+            min=".01"
+            max="999999999.99"
+            step=".01"
+            required /></label
+        ><label>Category<select name="category"></select></label
+        ><label
+          >Date<input
+            name="date"
+            type="date"
+            min="1900-01-01"
+            max="9999-12-31"
+            required
+        /></label>
+        <p role="alert" id="error"></p>
+        <footer>
+          <button type="button" class="light" id="cancel">Cancel</button
+          ><button id="save">Save expense</button>
+        </footer>
+      </form>
+    </dialog>
+  </body>
+</html>
